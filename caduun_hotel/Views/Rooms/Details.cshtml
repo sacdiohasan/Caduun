@@ -1,0 +1,103 @@
+@model Room
+@using caduun_hotel.Services
+@{
+    ViewData["Title"] = $"Room {Model.RoomNumber}";
+}
+
+<div class="row g-3">
+    <div class="col-lg-4">
+        <div class="ch-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="text-white fw-bold mb-0">Room @Model.RoomNumber</h4>
+                <span class="badge @BadgeHelper.RoomStatusClass(Model.Status)">@Model.Status</span>
+            </div>
+            <dl class="row small mb-0">
+                <dt class="col-5 text-muted">Floor</dt>
+                <dd class="col-7">Floor @Model.Floor</dd>
+                <dt class="col-5 text-muted">Category</dt>
+                <dd class="col-7">@Model.RoomType?.Name</dd>
+                <dt class="col-5 text-muted">Nightly Rate</dt>
+                <dd class="col-7">$@Model.RoomType?.BaseRatePerNight.ToString("N2")</dd>
+                <dt class="col-5 text-muted">Max Guests</dt>
+                <dd class="col-7">@Model.RoomType?.MaxOccupancy</dd>
+                <dt class="col-5 text-muted">Amenities</dt>
+                <dd class="col-7">@Model.RoomType?.Amenities</dd>
+                <dt class="col-5 text-muted">Notes</dt>
+                <dd class="col-7">@(string.IsNullOrWhiteSpace(Model.Notes) ? "—" : Model.Notes)</dd>
+            </dl>
+            <div class="mt-4 d-flex flex-wrap gap-2">
+                <a asp-controller="Reservations" asp-action="Create" asp-route-roomId="@Model.Id" class="btn btn-sm btn-primary">Book Room</a>
+                <a asp-controller="Housekeeping" asp-action="Create" asp-route-roomId="@Model.Id" class="btn btn-sm btn-outline-warning">New Cleaning Task</a>
+                <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Back</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="ch-card mb-3">
+            <div class="ch-card-header">
+                <span class="fw-semibold text-white">Recent Reservations</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-ch table-hover">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Guest</th>
+                            <th>Dates</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Reservations.Any())
+                        {
+                            <tr><td colspan="4" class="text-center text-muted py-3">No reservations recorded for this room.</td></tr>
+                        }
+                        @foreach (var res in Model.Reservations)
+                        {
+                            <tr>
+                                <td><a asp-controller="Reservations" asp-action="Details" asp-route-id="@res.Id" class="text-info">@res.ReservationCode</a></td>
+                                <td>@res.Customer?.FullName</td>
+                                <td>@res.CheckInDate.ToString("MMM dd") - @res.CheckOutDate.ToString("MMM dd, yyyy")</td>
+                                <td><span class="badge @BadgeHelper.ReservationStatusClass(res.Status)">@res.Status</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="ch-card">
+            <div class="ch-card-header">
+                <span class="fw-semibold text-white">Housekeeping History</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-ch">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.HousekeepingTasks.Any())
+                        {
+                            <tr><td colspan="4" class="text-center text-muted py-3">No housekeeping tasks recorded.</td></tr>
+                        }
+                        @foreach (var task in Model.HousekeepingTasks)
+                        {
+                            <tr>
+                                <td>@task.ScheduledDate.ToString("MMM dd, yyyy")</td>
+                                <td>@task.TaskType</td>
+                                <td><span class="badge @BadgeHelper.PriorityClass(task.Priority)">@task.Priority</span></td>
+                                <td><span class="badge @BadgeHelper.HousekeepingStatusClass(task.Status)">@task.Status</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,47 @@
+@model HousekeepingTask
+@{
+    ViewData["Title"] = "New Housekeeping Task";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="ch-card p-4">
+            <h5 class="text-white mb-3"><i class="bi bi-stars text-warning me-2"></i>Assign Housekeeping Task</h5>
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="RoomId" class="form-label"></label>
+                        <select asp-for="RoomId" asp-items="ViewBag.Rooms" class="form-select"></select>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="TaskType" class="form-label"></label>
+                        <select asp-for="TaskType" asp-items="Html.GetEnumSelectList<HousekeepingTaskType>()" class="form-select"></select>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Priority" class="form-label"></label>
+                        <select asp-for="Priority" asp-items="Html.GetEnumSelectList<TaskPriority>()" class="form-select"></select>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="ScheduledDate" class="form-label"></label>
+                        <input asp-for="ScheduledDate" type="date" class="form-control" />
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="AssignedToUserId" class="form-label"></label>
+                        <select asp-for="AssignedToUserId" asp-items="ViewBag.Staff" class="form-select">
+                            <option value="">-- Unassigned --</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Notes" class="form-label"></label>
+                        <textarea asp-for="Notes" class="form-control" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Create Task</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

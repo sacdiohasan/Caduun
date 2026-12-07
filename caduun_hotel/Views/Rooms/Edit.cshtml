@@ -1,0 +1,59 @@
+@model Room
+@{
+    ViewData["Title"] = $"Edit Room {Model.RoomNumber}";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="ch-card p-4">
+            <h5 class="text-white mb-3"><i class="bi bi-pencil-square text-info me-2"></i>Edit Room @Model.RoomNumber</h5>
+            <form asp-action="Edit" method="post">
+                <input type="hidden" asp-for="Id" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="RoomNumber" class="form-label"></label>
+                        <input asp-for="RoomNumber" class="form-control" />
+                        <span asp-validation-for="RoomNumber" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Floor" class="form-label"></label>
+                        <input asp-for="Floor" class="form-control" type="number" />
+                        <span asp-validation-for="Floor" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="RoomTypeId" class="form-label"></label>
+                        <select asp-for="RoomTypeId" asp-items="ViewBag.RoomTypes" class="form-select"></select>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Status" class="form-label"></label>
+                        <select asp-for="Status" asp-items="Html.GetEnumSelectList<RoomStatus>()" class="form-select"></select>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Notes" class="form-label"></label>
+                        <textarea asp-for="Notes" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-check form-switch">
+                            <input asp-for="IsActive" class="form-check-input" />
+                            <label asp-for="IsActive" class="form-check-label"></label>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4 d-flex justify-content-between">
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Update Room</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </div>
+            </form>
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="mt-3 text-end" onsubmit="return confirm('Delete or archive this room?');">
+                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1"></i>Delete / Archive Room</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

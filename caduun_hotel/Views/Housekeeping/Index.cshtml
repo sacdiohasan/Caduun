@@ -1,0 +1,86 @@
+@model IEnumerable<HousekeepingTask>
+@using caduun_hotel.Services
+@{
+    ViewData["Title"] = "Housekeeping";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <form method="get" class="d-flex flex-wrap gap-2">
+        <select name="status" class="form-select form-select-sm" style="width: 150px;" asp-items="Html.GetEnumSelectList<HousekeepingStatus>()">
+            <option value="">All Statuses</option>
+        </select>
+        <select name="priority" class="form-select form-select-sm" style="width: 150px;" asp-items="Html.GetEnumSelectList<TaskPriority>()">
+            <option value="">All Priorities</option>
+        </select>
+        <button type="submit" class="btn btn-sm btn-outline-info">Filter</button>
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Reset</a>
+    </form>
+
+    <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Rooms Cleaning: @ViewBag.RoomsInCleaning</span>
+        <a asp-action="Create" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>New Task</a>
+    </div>
+</div>
+
+<div class="ch-card">
+    <div class="table-responsive">
+        <table class="table table-ch table-hover">
+            <thead>
+                <tr>
+                    <th>Room</th>
+                    <th>Task Type</th>
+                    <th>Priority</th>
+                    <th>Assigned To</th>
+                    <th>Scheduled</th>
+                    <th>Status</th>
+                    <th>Notes</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="8" class="text-center text-muted py-4">No housekeeping tasks found.</td></tr>
+                }
+                @foreach (var t in Model)
+                {
+                    <tr>
+                        <td class="fw-bold text-white">Room @t.Room?.RoomNumber</td>
+                        <td>@t.TaskType</td>
+                        <td><span class="badge @BadgeHelper.PriorityClass(t.Priority)">@t.Priority</span></td>
+                        <td>@(t.AssignedToUser?.FullName ?? "Unassigned")</td>
+                        <td>@t.ScheduledDate.ToString("MMM dd, yyyy")</td>
+                        <td><span class="badge @BadgeHelper.HousekeepingStatusClass(t.Status)">@t.Status</span></td>
+                        <td class="small text-muted">@(t.Notes ?? "—")</td>
+                        <td class="text-end text-nowrap">
+                            @if (t.Status == HousekeepingStatus.Pending)
+                            {
+                                <form asp-action="UpdateStatus" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@t.Id" />
+                                    <input type="hidden" name="status" value="@HousekeepingStatus.InProgress" />
+                                    <button type="submit" class="btn btn-sm btn-outline-info">Start</button>
+                                </form>
+                            }
+                            @if (t.Status is HousekeepingStatus.Pending or HousekeepingStatus.InProgress)
+                            {
+                                <form asp-action="UpdateStatus" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@t.Id" />
+                                    <input type="hidden" name="status" value="@HousekeepingStatus.Completed" />
+                                    <button type="submit" class="btn btn-sm btn-success">Mark Clean</button>
+                                </form>
+                            }
+                            @if (t.Status == HousekeepingStatus.Completed)
+                            {
+                                <form asp-action="UpdateStatus" method="post" class="d-inline">
+                                    <input type="hidden" name="id" value="@t.Id" />
+                                    <input type="hidden" name="status" value="@HousekeepingStatus.Verified" />
+                                    <button type="submit" class="btn btn-sm btn-outline-success">Verify</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

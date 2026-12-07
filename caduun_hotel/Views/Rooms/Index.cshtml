@@ -1,0 +1,97 @@
+@model IEnumerable<Room>
+@using caduun_hotel.Services
+@{
+    ViewData["Title"] = "Room Management";
+    var isManagerOrAdmin = User.IsInRole("Admin") || User.IsInRole("Manager");
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <form method="get" class="d-flex flex-wrap gap-2">
+        <input type="text" name="search" value="@ViewBag.Search" class="form-control form-control-sm" style="width: 200px;" placeholder="Room # or notes..." />
+        <select name="status" class="form-select form-select-sm" style="width: 150px;" asp-items="Html.GetEnumSelectList<RoomStatus>()">
+            <option value="">All Statuses</option>
+        </select>
+        <select name="roomTypeId" class="form-select form-select-sm" style="width: 180px;" asp-items="ViewBag.RoomTypes">
+            <option value="">All Room Types</option>
+        </select>
+        <button type="submit" class="btn btn-sm btn-outline-info"><i class="bi bi-funnel me-1"></i>Filter</button>
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Reset</a>
+    </form>
+
+    @if (isManagerOrAdmin)
+    {
+        <a asp-action="Create" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Add Room</a>
+    }
+</div>
+
+<div class="ch-card">
+    <div class="table-responsive">
+        <table class="table table-ch table-hover">
+            <thead>
+                <tr>
+                    <th>Room #</th>
+                    <th>Floor</th>
+                    <th>Room Type</th>
+                    <th>Nightly Rate</th>
+                    <th>Status</th>
+                    <th>Active</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-4">No rooms match the selected filters.</td></tr>
+                }
+                @foreach (var room in Model)
+                {
+                    <tr>
+                        <td class="fw-bold text-white">@room.RoomNumber</td>
+                        <td>Floor @room.Floor</td>
+                        <td>@room.RoomType?.Name</td>
+                        <td>$@room.RoomType?.BaseRatePerNight.ToString("N2")</td>
+                        <td><span class="badge @BadgeHelper.RoomStatusClass(room.Status)">@room.Status</span></td>
+                        <td>
+                            @if (room.IsActive)
+                            {
+                                <span class="badge bg-success-subtle text-success">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inactive</span>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <div class="btn-group btn-group-sm">
+                                <a asp-action="Details" asp-route-id="@room.Id" class="btn btn-outline-info" title="Details">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                @if (isManagerOrAdmin)
+                                {
+                                    <a asp-action="Edit" asp-route-id="@room.Id" class="btn btn-outline-light" title="Edit">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                }
+                                <button type="button" class="btn btn-outline-secondary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <span class="visually-hidden">Change Status</span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    @foreach (RoomStatus st in Enum.GetValues<RoomStatus>())
+                                    {
+                                        <li>
+                                            <form asp-action="QuickStatus" method="post">
+                                                <input type="hidden" name="id" value="@room.Id" />
+                                                <input type="hidden" name="status" value="@st" />
+                                                <button type="submit" class="dropdown-item">Set @st</button>
+                                            </form>
+                                        </li>
+                                    }
+                                </ul>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

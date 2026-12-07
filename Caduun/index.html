@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Caduun Hotel</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f8f7f3;
+    color: #222;
+}
+
+header {
+    background: #071b33;
+    color: white;
+    padding: 22px 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.logo {
+    color: #d6ad60;
+    font-size: 28px;
+    font-weight: bold;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 10px;
+}
+
+.hero {
+    min-height: 500px;
+    background:
+    linear-gradient(#071b3380, #071b33a0),
+    url("https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1600");
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: white;
+    padding: 30px;
+}
+
+.hero h1 {
+    font-size: 48px;
+    margin-bottom: 20px;
+}
+
+.hero p {
+    font-size: 19px;
+    margin-bottom: 30px;
+}
+
+.btn {
+    display: inline-block;
+    background: #d6ad60;
+    color: #071b33;
+    padding: 15px 30px;
+    text-decoration: none;
+    font-weight: bold;
+    border-radius: 5px;
+}
+
+section {
+    padding: 65px 8%;
+    text-align: center;
+}
+
+section h2 {
+    color: #071b33;
+    font-size: 32px;
+    margin-bottom: 30px;
+}
+
+.rooms {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 25px;
+}
+
+.room {
+    background: white;
+    width: 300px;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 3px 15px #0002;
+}
+
+.room img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+.room h3 {
+    margin: 18px;
+    color: #071b33;
+}
+
+.room p {
+    padding: 0 15px 20px;
+}
+
+.services {
+    background: #071b33;
+    color: white;
+}
+
+.services h2 {
+    color: #d6ad60;
+}
+
+.service-list {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 35px;
+    font-size: 19px;
+}
+
+.contact {
+    background: #eeeae1;
+}
+
+footer {
+    background: #071b33;
+    color: white;
+    text-align: center;
+    padding: 25px;
+}
+
+@media(max-width: 600px) {
+    header {
+        justify-content: center;
+        gap: 15px;
+    }
+
+    nav {
+        text-align: center;
+    }
+
+    .hero h1 {
+        font-size: 34px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">CADUUN HOTEL</div>
+
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#rooms">Rooms</a>
+        <a href="#services">Services</a>
+        <a href="#contact">Contact</a>
+    </nav>
+</header>
+
+<div class="hero" id="home">
+    <div>
+        <h1>Ku soo dhawoow Caduun Hotel</h1>
+        <p>Raaxo, adeeg wanaagsan iyo soo dhaweyn heer sare ah.</p>
+        <a href="#contact" class="btn">BOOK NOW</a>
+    </div>
+</div>
+
+<section id="rooms">
+    <h2>Qolalka Hotel-ka</h2>
+
+    <div class="rooms">
+
+        <div class="room">
+            <img src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=600" alt="Qol hotel">
+            <h3>Standard Room</h3>
+            <p>Qol nadiif ah oo raaxo leh.</p>
+        </div>
+
+        <div class="room">
+            <img src="https://images.unsplash.com/photo-1590490360182-c33d57733427?w=600" alt="Qol raaxo leh">
+            <h3>Deluxe Room</h3>
+            <p>Qol casri ah oo qurux badan.</p>
+        </div>
+
+        <div class="room">
+            <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=600" alt="Qol hotel">
+            <h3>Luxury Room</h3>
+            <p>Raaxo heer sare ah.</p>
+        </div>
+
+    </div>
+</section>
+
+<section class="services" id="services">
+    <h2>Adeegyadeena</h2>
+
+    <div class="service-list">
+        <div>🛏️ Qolal raaxo leh</div>
+        <div>🍽️ Cunto macaan</div>
+        <div>📶 Internet bilaash ah</div>
+        <div>🚗 Gaadiid</div>
+    </div>
+</section>
+
+<section class="contact" id="contact">
+    <h2>Nala soo xiriir</h2>
+    <p>Waxaan diyaar u nahay inaan ku soo dhaweyno.</p>
+    <br>
+    <a class="btn" href="https://wa.me/252XXXXXXXXX">
+        WhatsApp Booking
+    </a>
+</section>
+
+<footer>
+    <p>© 2026 Caduun Hotel. All Rights Reserved.</p>
+</footer>
+
+</body>
+</html>

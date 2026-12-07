@@ -1,0 +1,180 @@
+﻿@using caduun_hotel.Services
+@using Microsoft.AspNetCore.Identity
+@inject HotelSettingsService SettingsService
+@inject UserManager<ApplicationUser> UserManager
+@{
+    var settings = await SettingsService.GetSettingsAsync();
+    var currentUser = await UserManager.GetUserAsync(User);
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var isManagerOrAdmin = User.IsInRole("Admin") || User.IsInRole("Manager");
+}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - @settings.HotelName</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="ch-backdrop" id="chBackdrop"></div>
+    <div class="ch-shell">
+        <!-- Sidebar -->
+        <aside class="ch-sidebar" id="chSidebar">
+            <div class="ch-brand">
+                <div class="ch-brand-icon">
+                    <i class="bi bi-building-fill-check"></i>
+                </div>
+                <div class="overflow-hidden">
+                    <div class="fw-bold text-white text-truncate">@settings.HotelName</div>
+                    <small class="text-info-emphasis d-block text-truncate" style="font-size: 0.72rem;">caduun_hotel HMS</small>
+                </div>
+            </div>
+
+            <nav class="ch-nav">
+                <div class="ch-nav-section">Overview</div>
+                <a class="ch-nav-link @(currentController == "Dashboard" ? "active" : "")" asp-controller="Dashboard" asp-action="Index">
+                    <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+                </a>
+
+                <div class="ch-nav-section">Front Desk</div>
+                <a class="ch-nav-link @(currentController == "Reservations" ? "active" : "")" asp-controller="Reservations" asp-action="Index">
+                    <i class="bi bi-calendar2-check"></i><span>Reservations</span>
+                </a>
+                <a class="ch-nav-link @(currentController == "CheckIn" ? "active" : "")" asp-controller="CheckIn" asp-action="Index">
+                    <i class="bi bi-box-arrow-in-right"></i><span>Check-In</span>
+                </a>
+                <a class="ch-nav-link @(currentController == "CheckOut" ? "active" : "")" asp-controller="CheckOut" asp-action="Index">
+                    <i class="bi bi-box-arrow-right"></i><span>Check-Out</span>
+                </a>
+                <a class="ch-nav-link @(currentController == "Customers" ? "active" : "")" asp-controller="Customers" asp-action="Index">
+                    <i class="bi bi-people"></i><span>Customers</span>
+                </a>
+
+                <div class="ch-nav-section">Rooms &amp; Operations</div>
+                <a class="ch-nav-link @(currentController == "Rooms" ? "active" : "")" asp-controller="Rooms" asp-action="Index">
+                    <i class="bi bi-door-open"></i><span>Room Management</span>
+                </a>
+                <a class="ch-nav-link @(currentController == "RoomTypes" ? "active" : "")" asp-controller="RoomTypes" asp-action="Index">
+                    <i class="bi bi-layers"></i><span>Room Types</span>
+                </a>
+                <a class="ch-nav-link @(currentController == "Housekeeping" ? "active" : "")" asp-controller="Housekeeping" asp-action="Index">
+                    <i class="bi bi-stars"></i><span>Housekeeping</span>
+                </a>
+
+                <div class="ch-nav-section">Finance &amp; Analytics</div>
+                <a class="ch-nav-link @(currentController == "Payments" ? "active" : "")" asp-controller="Payments" asp-action="Index">
+                    <i class="bi bi-credit-card-2-front"></i><span>Payments &amp; Billing</span>
+                </a>
+                <a class="ch-nav-link @(currentController == "Reports" ? "active" : "")" asp-controller="Reports" asp-action="Index">
+                    <i class="bi bi-bar-chart-line"></i><span>Reports</span>
+                </a>
+
+                @if (isManagerOrAdmin)
+                {
+                    <div class="ch-nav-section">Administration</div>
+                    <a class="ch-nav-link @(currentController == "Users" ? "active" : "")" asp-controller="Users" asp-action="Index">
+                        <i class="bi bi-person-badge"></i><span>User Management</span>
+                    </a>
+                    <a class="ch-nav-link @(currentController == "Settings" ? "active" : "")" asp-controller="Settings" asp-action="Index">
+                        <i class="bi bi-gear"></i><span>Settings</span>
+                    </a>
+                }
+            </nav>
+        </aside>
+
+        <!-- Main Column -->
+        <div class="ch-main">
+            <header class="ch-topbar d-flex align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-3">
+                    <button type="button" class="btn btn-outline-info btn-sm d-lg-none" id="chSidebarToggle" aria-label="Toggle Menu">
+                        <i class="bi bi-list fs-5"></i>
+                    </button>
+                    <div>
+                        <h5 class="mb-0 fw-semibold text-white">@ViewData["Title"]</h5>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-2">
+                    <a asp-controller="CheckIn" asp-action="WalkIn" class="btn btn-sm btn-outline-info d-none d-md-inline-flex align-items-center gap-1">
+                        <i class="bi bi-lightning-charge"></i> Walk-In
+                    </a>
+                    <a asp-controller="Reservations" asp-action="Create" class="btn btn-sm btn-primary d-none d-sm-inline-flex align-items-center gap-1">
+                        <i class="bi bi-plus-lg"></i> New Booking
+                    </a>
+
+                    <div class="dropdown ms-1">
+                        <button class="btn btn-sm btn-outline-secondary text-light border-primary-subtle dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-person-circle text-info"></i>
+                            <span class="d-none d-md-inline">@(currentUser?.FullName ?? User.Identity?.Name)</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow">
+                            <li class="px-3 py-2 border-bottom border-secondary-subtle">
+                                <div class="fw-semibold text-white small">@(currentUser?.FullName ?? User.Identity?.Name)</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">@(currentUser?.JobTitle ?? "Hotel Staff")</div>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" asp-controller="Account" asp-action="Profile">
+                                    <i class="bi bi-person-gear me-2"></i>My Profile
+                                </a>
+                            </li>
+                            @if (isManagerOrAdmin)
+                            {
+                                <li>
+                                    <a class="dropdown-item" asp-controller="Settings" asp-action="Index">
+                                        <i class="bi bi-gear me-2"></i>Hotel Settings
+                                    </a>
+                                </li>
+                            }
+                            <li><hr class="dropdown-divider" /></li>
+                            <li>
+                                <form asp-controller="Account" asp-action="Logout" method="post">
+                                    <button type="submit" class="dropdown-item text-danger">
+                                        <i class="bi bi-box-arrow-left me-2"></i>Sign Out
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </header>
+
+            <main class="ch-content">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show ch-auto-hide d-flex align-items-center gap-2" role="alert">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>@TempData["Success"]</span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                        <span>@TempData["Error"]</span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+
+                @RenderBody()
+            </main>
+
+            <footer class="ch-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <span>&copy; @DateTime.UtcNow.Year @settings.HotelName &mdash; Powered by caduun_hotel</span>
+                <span>ASP.NET Core 10 MVC &bull; PostgreSQL &bull; Bootstrap 5</span>
+            </footer>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,55 @@
+@model CheckOutActionViewModel
+@{
+    ViewData["Title"] = "Process Check-Out";
+    var reservation = ViewBag.Reservation as Reservation;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="ch-card p-4">
+            <h5 class="text-white mb-3"><i class="bi bi-box-arrow-right text-warning me-2"></i>Check-Out Settlement &mdash; Room @reservation?.Room?.RoomNumber</h5>
+
+            <div class="p-3 rounded mb-4" style="background-color: rgba(6,16,31,0.6); border: 1px solid var(--ch-border);">
+                <div class="row small g-2">
+                    <div class="col-6"><span class="text-muted">Guest:</span> <strong class="text-white">@reservation?.Customer?.FullName</strong></div>
+                    <div class="col-6"><span class="text-muted">Reservation:</span> <strong class="text-info">@reservation?.ReservationCode</strong></div>
+                    <div class="col-6"><span class="text-muted">Total Folio:</span> <strong>$@reservation?.TotalAmount.ToString("N2")</strong></div>
+                    <div class="col-6"><span class="text-muted">Already Paid:</span> <strong class="text-success">$@reservation?.PaidAmount.ToString("N2")</strong></div>
+                </div>
+            </div>
+
+            <form asp-action="Process" method="post">
+                <input type="hidden" asp-for="ReservationId" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label asp-for="ExtraCharges" class="form-label"></label>
+                        <input asp-for="ExtraCharges" type="number" step="0.01" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="PaymentAmount" class="form-label"></label>
+                        <input asp-for="PaymentAmount" type="number" step="0.01" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="PaymentMethod" class="form-label"></label>
+                        <select asp-for="PaymentMethod" asp-items="Html.GetEnumSelectList<PaymentMethod>()" class="form-select"></select>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Notes" class="form-label"></label>
+                        <input asp-for="Notes" class="form-control" placeholder="Final settlement notes..." />
+                    </div>
+                </div>
+
+                <div class="alert alert-info small mt-3 mb-0">
+                    <i class="bi bi-info-circle me-1"></i>Completing check-out will set Room @reservation?.Room?.RoomNumber to <strong>Cleaning</strong> and automatically create a high-priority housekeeping turnover task.
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-warning fw-semibold">Complete Check-Out</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Back</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

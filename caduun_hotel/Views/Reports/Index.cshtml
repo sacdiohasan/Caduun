@@ -1,0 +1,164 @@
+@model ReportsViewModel
+@using caduun_hotel.Services
+@{
+    ViewData["Title"] = "Reports & Analytics";
+}
+
+<div class="ch-card p-3 mb-4 no-print">
+    <form method="get" class="d-flex flex-wrap align-items-end gap-3">
+        <div>
+            <label class="form-label small mb-1">Start Date</label>
+            <input type="date" name="startDate" value="@Model.StartDate.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+        </div>
+        <div>
+            <label class="form-label small mb-1">End Date</label>
+            <input type="date" name="endDate" value="@Model.EndDate.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+        </div>
+        <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-funnel me-1"></i>Generate Report</button>
+        <a asp-action="ExportCsv" asp-route-startDate="@Model.StartDate.ToString("yyyy-MM-dd")" asp-route-endDate="@Model.EndDate.ToString("yyyy-MM-dd")" class="btn btn-sm btn-outline-success">
+            <i class="bi bi-download me-1"></i>Export CSV
+        </a>
+        <button type="button" onclick="window.print()" class="btn btn-sm btn-outline-info ms-auto"><i class="bi bi-printer me-1"></i>Print</button>
+    </form>
+</div>
+
+<!-- Metrics Summary -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="ch-kpi-card">
+            <div class="text-muted small">Net Revenue</div>
+            <div class="fs-3 fw-bold text-success mt-1">@Model.CurrencySymbol@Model.NetRevenue.ToString("N2")</div>
+            <div class="small text-muted">Refunds: @Model.CurrencySymbol@Model.TotalRefunds.ToString("N2")</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="ch-kpi-card">
+            <div class="text-muted small">Period Occupancy</div>
+            <div class="fs-3 fw-bold text-info mt-1">@Model.PeriodOccupancyRate%</div>
+            <div class="small text-muted">@Model.TotalReservations booking(s) in range</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="ch-kpi-card">
+            <div class="text-muted small">ADR / RevPAR</div>
+            <div class="fs-4 fw-bold text-white mt-1">@Model.CurrencySymbol@Model.AverageDailyRate.ToString("N2") <span class="fs-6 text-muted">/ @Model.CurrencySymbol@Model.RevPar.ToString("N2")</span></div>
+            <div class="small text-muted">Avg Daily Rate / RevPAR</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="ch-kpi-card">
+            <div class="text-muted small">Housekeeping Tasks</div>
+            <div class="fs-3 fw-bold text-white mt-1">@Model.HousekeepingCompleted <span class="fs-6 text-muted fw-normal">done</span></div>
+            <div class="small text-warning">@Model.HousekeepingPending pending/in-progress</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="ch-card h-100">
+            <div class="ch-card-header">
+                <span class="fw-semibold text-white">Revenue by Payment Method</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-ch">
+                    <thead>
+                        <tr>
+                            <th>Method</th>
+                            <th>Transactions</th>
+                            <th class="text-end">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.RevenueByMethod.Any())
+                        {
+                            <tr><td colspan="3" class="text-center text-muted py-3">No completed payments in this period.</td></tr>
+                        }
+                        @foreach (var item in Model.RevenueByMethod)
+                        {
+                            <tr>
+                                <td>@item.Method</td>
+                                <td>@item.TransactionCount</td>
+                                <td class="text-end fw-semibold text-success">@Model.CurrencySymbol@item.TotalAmount.ToString("N2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="ch-card h-100">
+            <div class="ch-card-header">
+                <span class="fw-semibold text-white">Performance by Room Type</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-ch">
+                    <thead>
+                        <tr>
+                            <th>Room Type</th>
+                            <th>Bookings</th>
+                            <th>Nights</th>
+                            <th class="text-end">Gross Folio</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.RevenueByRoomType.Any())
+                        {
+                            <tr><td colspan="4" class="text-center text-muted py-3">No bookings in this period.</td></tr>
+                        }
+                        @foreach (var item in Model.RevenueByRoomType)
+                        {
+                            <tr>
+                                <td>@item.RoomTypeName</td>
+                                <td>@item.BookingCount</td>
+                                <td>@item.TotalNights</td>
+                                <td class="text-end fw-semibold text-info">@Model.CurrencySymbol@item.GrossAmount.ToString("N2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="ch-card">
+    <div class="ch-card-header">
+        <span class="fw-semibold text-white">Reservations in Selected Period (@Model.Reservations.Count)</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-ch table-hover">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Guest</th>
+                    <th>Room</th>
+                    <th>Dates</th>
+                    <th>Status</th>
+                    <th class="text-end">Total</th>
+                    <th class="text-end">Paid</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Reservations.Any())
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-4">No reservations found in this date range.</td></tr>
+                }
+                @foreach (var r in Model.Reservations)
+                {
+                    <tr>
+                        <td class="text-info">@r.ReservationCode</td>
+                        <td>@r.Customer?.FullName</td>
+                        <td>Room @r.Room?.RoomNumber</td>
+                        <td>@r.CheckInDate.ToString("MMM dd") - @r.CheckOutDate.ToString("MMM dd, yyyy")</td>
+                        <td><span class="badge @BadgeHelper.ReservationStatusClass(r.Status)">@r.Status</span></td>
+                        <td class="text-end">@Model.CurrencySymbol@r.TotalAmount.ToString("N2")</td>
+                        <td class="text-end text-success">@Model.CurrencySymbol@r.PaidAmount.ToString("N2")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

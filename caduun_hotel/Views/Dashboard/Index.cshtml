@@ -1,0 +1,335 @@
+@model DashboardViewModel
+@using caduun_hotel.Services
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<!-- KPI Row -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="ch-kpi-card h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small">Occupancy Rate</div>
+                    <div class="fs-3 fw-bold text-white mt-1">@Model.OccupancyRate%</div>
+                    <div class="small text-info mt-1">@Model.OccupiedRooms of @Model.TotalRooms rooms occupied</div>
+                </div>
+                <div class="ch-kpi-icon bg-primary bg-opacity-25 text-info">
+                    <i class="bi bi-door-closed"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="ch-kpi-card h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small">Available Rooms</div>
+                    <div class="fs-3 fw-bold text-success mt-1">@Model.AvailableRooms</div>
+                    <div class="small text-muted mt-1">@Model.CleaningRooms cleaning &bull; @Model.MaintenanceRooms maint.</div>
+                </div>
+                <div class="ch-kpi-icon bg-success bg-opacity-25 text-success">
+                    <i class="bi bi-check2-square"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="ch-kpi-card h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small">Today's Desk Activity</div>
+                    <div class="fs-3 fw-bold text-white mt-1">@Model.TodayCheckInsCount <span class="fs-6 text-muted fw-normal">In</span> / @Model.TodayCheckOutsCount <span class="fs-6 text-muted fw-normal">Out</span></div>
+                    <div class="small text-warning mt-1">@Model.PendingHousekeepingCount pending housekeeping</div>
+                </div>
+                <div class="ch-kpi-icon bg-info bg-opacity-25 text-info">
+                    <i class="bi bi-calendar2-week"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="ch-kpi-card h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small">Monthly Revenue</div>
+                    <div class="fs-3 fw-bold text-white mt-1">@Model.CurrencySymbol@Model.MonthlyRevenue.ToString("N2")</div>
+                    <div class="small text-info mt-1">Today: @Model.CurrencySymbol@Model.TodayRevenue.ToString("N2")</div>
+                </div>
+                <div class="ch-kpi-icon bg-warning bg-opacity-25 text-warning">
+                    <i class="bi bi-cash-stack"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-8">
+        <div class="ch-card h-100">
+            <div class="ch-card-header">
+                <span class="fw-semibold text-white"><i class="bi bi-graph-up-arrow text-info me-2"></i>7-Day Revenue Trend</span>
+                <a asp-controller="Reports" asp-action="Index" class="btn btn-sm btn-outline-info">Full Reports</a>
+            </div>
+            <div class="p-3">
+                <canvas id="revenueChart" height="110"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="ch-card h-100">
+            <div class="ch-card-header">
+                <span class="fw-semibold text-white"><i class="bi bi-pie-chart text-info me-2"></i>Room Status Mix</span>
+                <a asp-controller="Rooms" asp-action="Index" class="btn btn-sm btn-outline-info">All Rooms</a>
+            </div>
+            <div class="p-3 d-flex align-items-center justify-content-center">
+                <canvas id="roomStatusChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Live Room Board -->
+<div class="ch-card mb-4">
+    <div class="ch-card-header">
+        <span class="fw-semibold text-white"><i class="bi bi-grid-3x3-gap text-info me-2"></i>Live Room Status Board</span>
+        <div class="d-flex flex-wrap gap-2 small">
+            <span class="badge bg-success-subtle text-success">Available (@Model.AvailableRooms)</span>
+            <span class="badge bg-primary-subtle text-primary">Occupied (@Model.OccupiedRooms)</span>
+            <span class="badge bg-info-subtle text-info">Reserved (@Model.ReservedRooms)</span>
+            <span class="badge bg-warning-subtle text-warning">Cleaning (@Model.CleaningRooms)</span>
+            <span class="badge bg-danger-subtle text-danger">Maintenance (@Model.MaintenanceRooms)</span>
+        </div>
+    </div>
+    <div class="p-3">
+        <div class="row g-2">
+            @foreach (var room in Model.Rooms)
+            {
+                <div class="col-6 col-sm-4 col-md-3 col-xl-2">
+                    <a asp-controller="Rooms" asp-action="Details" asp-route-id="@room.Id" class="text-decoration-none">
+                        <div class="ch-room-tile status-@room.Status h-100">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="fw-bold text-white">Room @room.RoomNumber</span>
+                                <span class="small text-muted">F@room.Floor</span>
+                            </div>
+                            <div class="small text-info-emphasis text-truncate mb-2">@room.RoomType?.Name</div>
+                            <span class="badge @BadgeHelper.RoomStatusClass(room.Status) w-100">@room.Status</span>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Arrivals, Departures, Recent Payments -->
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="ch-card h-100">
+            <div class="ch-card-header">
+                <span class="fw-semibold text-white"><i class="bi bi-box-arrow-in-right text-info me-2"></i>Today's Expected Arrivals</span>
+                <a asp-controller="CheckIn" asp-action="Index" class="btn btn-sm btn-outline-info">Check-In Desk</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-ch table-hover">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Guest</th>
+                            <th>Room</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.TodayArrivals.Any())
+                        {
+                            <tr><td colspan="4" class="text-center text-muted py-4">No pending arrivals for today.</td></tr>
+                        }
+                        @foreach (var res in Model.TodayArrivals)
+                        {
+                            <tr>
+                                <td class="fw-semibold text-info">@res.ReservationCode</td>
+                                <td>@res.Customer?.FullName</td>
+                                <td>Room @res.Room?.RoomNumber</td>
+                                <td>
+                                    <form asp-controller="CheckIn" asp-action="Confirm" asp-route-id="@res.Id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-success">Check In</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="ch-card h-100">
+            <div class="ch-card-header">
+                <span class="fw-semibold text-white"><i class="bi bi-box-arrow-right text-warning me-2"></i>Due for Check-Out</span>
+                <a asp-controller="CheckOut" asp-action="Index" class="btn btn-sm btn-outline-warning">Check-Out Desk</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-ch table-hover">
+                    <thead>
+                        <tr>
+                            <th>Room</th>
+                            <th>Guest</th>
+                            <th>Balance</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.TodayDepartures.Any())
+                        {
+                            <tr><td colspan="4" class="text-center text-muted py-4">No departures due today.</td></tr>
+                        }
+                        @foreach (var res in Model.TodayDepartures)
+                        {
+                            <tr>
+                                <td class="fw-semibold">Room @res.Room?.RoomNumber</td>
+                                <td>@res.Customer?.FullName</td>
+                                <td>@Model.CurrencySymbol@res.BalanceDue.ToString("N2")</td>
+                                <td>
+                                    <a asp-controller="CheckOut" asp-action="Process" asp-route-id="@res.Id" class="btn btn-sm btn-warning">Check Out</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="ch-card h-100">
+            <div class="ch-card-header">
+                <span class="fw-semibold text-white"><i class="bi bi-receipt text-success me-2"></i>Recent Payments</span>
+                <a asp-controller="Payments" asp-action="Index" class="btn btn-sm btn-outline-info">All Payments</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-ch table-hover">
+                    <thead>
+                        <tr>
+                            <th>Receipt</th>
+                            <th>Guest</th>
+                            <th>Method</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.RecentPayments.Any())
+                        {
+                            <tr><td colspan="5" class="text-center text-muted py-4">No payments recorded yet.</td></tr>
+                        }
+                        @foreach (var p in Model.RecentPayments)
+                        {
+                            <tr>
+                                <td><a asp-controller="Payments" asp-action="Receipt" asp-route-id="@p.Id" class="text-info text-decoration-none">@p.ReceiptNumber</a></td>
+                                <td>@p.Reservation?.Customer?.FullName</td>
+                                <td>@p.Method</td>
+                                <td class="fw-semibold">@Model.CurrencySymbol@p.Amount.ToString("N2")</td>
+                                <td><span class="badge @BadgeHelper.PaymentStatusClass(p.Status)">@p.Status</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="ch-card h-100">
+            <div class="ch-card-header">
+                <span class="fw-semibold text-white"><i class="bi bi-stars text-warning me-2"></i>Housekeeping Queue</span>
+                <a asp-controller="Housekeeping" asp-action="Index" class="btn btn-sm btn-outline-info">Open Board</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-ch table-hover">
+                    <thead>
+                        <tr>
+                            <th>Room</th>
+                            <th>Task</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.PriorityTasks.Any())
+                        {
+                            <tr><td colspan="4" class="text-center text-muted py-4">All housekeeping tasks completed!</td></tr>
+                        }
+                        @foreach (var t in Model.PriorityTasks)
+                        {
+                            <tr>
+                                <td class="fw-semibold">Room @t.Room?.RoomNumber</td>
+                                <td>@t.TaskType</td>
+                                <td><span class="badge @BadgeHelper.PriorityClass(t.Priority)">@t.Priority</span></td>
+                                <td><span class="badge @BadgeHelper.HousekeepingStatusClass(t.Status)">@t.Status</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script>
+        const revLabels = @Html.Raw(JsonSerializer.Serialize(Model.RevenueChartLabels));
+        const revValues = @Html.Raw(JsonSerializer.Serialize(Model.RevenueChartValues));
+        const roomLabels = @Html.Raw(JsonSerializer.Serialize(Model.RoomStatusLabels));
+        const roomCounts = @Html.Raw(JsonSerializer.Serialize(Model.RoomStatusCounts));
+
+        if (window.Chart) {
+            new Chart(document.getElementById('revenueChart'), {
+                type: 'bar',
+                data: {
+                    labels: revLabels,
+                    datasets: [{
+                        label: 'Revenue (@Model.CurrencySymbol)',
+                        data: revValues,
+                        backgroundColor: 'rgba(56, 189, 248, 0.55)',
+                        borderColor: '#38bdf8',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { labels: { color: '#cbd5e1' } } },
+                    scales: {
+                        x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(29,57,99,0.4)' } },
+                        y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(29,57,99,0.4)' } }
+                    }
+                }
+            });
+
+            new Chart(document.getElementById('roomStatusChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: roomLabels,
+                    datasets: [{
+                        data: roomCounts,
+                        backgroundColor: ['#10b981', '#3b82f6', '#38bdf8', '#f59e0b', '#ef4444'],
+                        borderColor: '#0e2240',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1', boxWidth: 12 } } }
+                }
+            });
+        }
+    </script>
+}

@@ -1,0 +1,74 @@
+@model IEnumerable<Payment>
+@using caduun_hotel.Services
+@{
+    ViewData["Title"] = "Payments & Billing";
+    var currency = ViewBag.CurrencySymbol as string ?? "$";
+    decimal totalCollected = ViewBag.TotalCollected is decimal d ? d : 0m;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <form method="get" class="d-flex flex-wrap gap-2">
+        <input type="text" name="search" value="@ViewBag.Search" class="form-control form-control-sm" style="width: 210px;" placeholder="Receipt, code, guest..." />
+        <select name="method" class="form-select form-select-sm" style="width: 150px;" asp-items="Html.GetEnumSelectList<PaymentMethod>()">
+            <option value="">All Methods</option>
+        </select>
+        <select name="status" class="form-select form-select-sm" style="width: 140px;" asp-items="Html.GetEnumSelectList<PaymentStatus>()">
+            <option value="">All Statuses</option>
+        </select>
+        <button type="submit" class="btn btn-sm btn-outline-info">Filter</button>
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Reset</a>
+    </form>
+
+    <div class="d-flex align-items-center gap-3">
+        <span class="small text-muted">Collected: <strong class="text-success fs-6">@currency@totalCollected.ToString("N2")</strong></span>
+        <a asp-action="Create" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Record Payment</a>
+    </div>
+</div>
+
+<div class="ch-card">
+    <div class="table-responsive">
+        <table class="table table-ch table-hover">
+            <thead>
+                <tr>
+                    <th>Receipt #</th>
+                    <th>Reservation</th>
+                    <th>Guest</th>
+                    <th>Room</th>
+                    <th>Date</th>
+                    <th>Method</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="9" class="text-center text-muted py-4">No payments found.</td></tr>
+                }
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold text-info">@p.ReceiptNumber</td>
+                        <td><a asp-controller="Reservations" asp-action="Details" asp-route-id="@p.ReservationId" class="text-light">@p.Reservation?.ReservationCode</a></td>
+                        <td>@p.Reservation?.Customer?.FullName</td>
+                        <td>Room @p.Reservation?.Room?.RoomNumber</td>
+                        <td>@p.PaidAt.ToString("MMM dd, yyyy HH:mm")</td>
+                        <td>@p.Method</td>
+                        <td class="fw-bold text-white">@currency@p.Amount.ToString("N2")</td>
+                        <td><span class="badge @BadgeHelper.PaymentStatusClass(p.Status)">@p.Status</span></td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Receipt" asp-route-id="@p.Id" class="btn btn-sm btn-outline-info">Receipt</a>
+                            @if (p.Status == PaymentStatus.Completed && (User.IsInRole("Admin") || User.IsInRole("Manager")))
+                            {
+                                <form asp-action="Refund" asp-route-id="@p.Id" method="post" class="d-inline" onsubmit="return confirm('Mark this payment as Refunded?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Refund</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

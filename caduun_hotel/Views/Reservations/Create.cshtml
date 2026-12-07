@@ -1,0 +1,137 @@
+@model Reservation
+@using System.Text.Json
+@{
+    ViewData["Title"] = "New Reservation";
+    var roomRates = ViewBag.RoomRates as Dictionary<int, decimal> ?? new Dictionary<int, decimal>();
+}
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="ch-card p-4">
+            <h5 class="text-white mb-3"><i class="bi bi-calendar-plus text-info me-2"></i>Create Booking</h5>
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="CustomerId" class="form-label"></label>
+                        <select asp-for="CustomerId" asp-items="ViewBag.Customers" class="form-select">
+                            <option value="">-- Select Guest --</option>
+                        </select>
+                        <span asp-validation-for="CustomerId" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="RoomId" class="form-label"></label>
+                        <select asp-for="RoomId" asp-items="ViewBag.Rooms" class="form-select" id="roomSelect">
+                            <option value="">-- Select Room --</option>
+                        </select>
+                        <span asp-validation-for="RoomId" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="CheckInDate" class="form-label"></label>
+                        <input asp-for="CheckInDate" type="date" class="form-control" id="checkInInput" />
+                        <span asp-validation-for="CheckInDate" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="CheckOutDate" class="form-label"></label>
+                        <input asp-for="CheckOutDate" type="date" class="form-control" id="checkOutInput" />
+                        <span asp-validation-for="CheckOutDate" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Status" class="form-label"></label>
+                        <select asp-for="Status" asp-items="Html.GetEnumSelectList<ReservationStatus>()" class="form-select"></select>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="Adults" class="form-label"></label>
+                        <input asp-for="Adults" type="number" min="1" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="Children" class="form-label"></label>
+                        <input asp-for="Children" type="number" min="0" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="NightlyRate" class="form-label"></label>
+                        <input asp-for="NightlyRate" type="number" step="0.01" class="form-control" id="rateInput" />
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="DiscountAmount" class="form-label"></label>
+                        <input asp-for="DiscountAmount" type="number" step="0.01" class="form-control" id="discountInput" />
+                    </div>
+                    <input type="hidden" asp-for="TaxRate" id="taxRateInput" />
+                    <div class="col-12">
+                        <label asp-for="SpecialRequests" class="form-label"></label>
+                        <textarea asp-for="SpecialRequests" class="form-control" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Confirm Reservation</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="ch-card p-4">
+            <h6 class="text-info fw-semibold mb-3">Estimated Billing Summary</h6>
+            <dl class="row small mb-0">
+                <dt class="col-6 text-muted">Nights</dt>
+                <dd class="col-6 text-end fw-semibold" id="sumNights">1</dd>
+                <dt class="col-6 text-muted">Nightly Rate</dt>
+                <dd class="col-6 text-end" id="sumRate">$0.00</dd>
+                <dt class="col-6 text-muted">Discount</dt>
+                <dd class="col-6 text-end text-success" id="sumDiscount">-$0.00</dd>
+                <dt class="col-6 text-muted">Tax (@Model.TaxRate%)</dt>
+                <dd class="col-6 text-end" id="sumTax">$0.00</dd>
+                <dt class="col-6 text-white fs-6 border-top border-primary-subtle pt-2 mt-2">Total</dt>
+                <dd class="col-6 text-end text-info fs-5 fw-bold border-top border-primary-subtle pt-2 mt-2" id="sumTotal">$0.00</dd>
+            </dl>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const roomRates = @Html.Raw(JsonSerializer.Serialize(roomRates));
+        const roomSelect = document.getElementById('roomSelect');
+        const rateInput = document.getElementById('rateInput');
+        const checkInInput = document.getElementById('checkInInput');
+        const checkOutInput = document.getElementById('checkOutInput');
+        const discountInput = document.getElementById('discountInput');
+        const taxRate = parseFloat(document.getElementById('taxRateInput').value || '10');
+
+        function recalc() {
+            const d1 = new Date(checkInInput.value);
+            const d2 = new Date(checkOutInput.value);
+            let nights = 1;
+            if (!isNaN(d1) && !isNaN(d2) && d2 > d1) {
+                nights = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+            }
+            const rate = parseFloat(rateInput.value || '0');
+            const discount = parseFloat(discountInput.value || '0');
+            const sub = Math.max(0, nights * rate - discount);
+            const tax = sub * (taxRate / 100);
+            const total = sub + tax;
+
+            document.getElementById('sumNights').innerText = nights;
+            document.getElementById('sumRate').innerText = '$' + rate.toFixed(2);
+            document.getElementById('sumDiscount').innerText = '-$' + discount.toFixed(2);
+            document.getElementById('sumTax').innerText = '$' + tax.toFixed(2);
+            document.getElementById('sumTotal').innerText = '$' + total.toFixed(2);
+        }
+
+        roomSelect.addEventListener('change', () => {
+            const rate = roomRates[roomSelect.value];
+            if (rate !== undefined) {
+                rateInput.value = rate;
+            }
+            recalc();
+        });
+        [rateInput, checkInInput, checkOutInput, discountInput].forEach(el => el.addEventListener('input', recalc));
+        if (roomSelect.value && (!rateInput.value || rateInput.value === '0')) {
+            const rate = roomRates[roomSelect.value];
+            if (rate !== undefined) rateInput.value = rate;
+        }
+        recalc();
+    </script>
+}

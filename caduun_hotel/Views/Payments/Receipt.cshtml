@@ -1,0 +1,74 @@
+@model Payment
+@{
+    ViewData["Title"] = $"Receipt {Model.ReceiptNumber}";
+    var settings = ViewBag.Settings as HotelSetting ?? new HotelSetting();
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="ch-card p-4 p-sm-5">
+            <div class="d-flex justify-content-between align-items-start border-bottom border-primary-subtle pb-3 mb-4">
+                <div>
+                    <h4 class="text-white fw-bold mb-1">@settings.HotelName</h4>
+                    <div class="small text-muted">@settings.Address</div>
+                    <div class="small text-muted">@settings.Phone &bull; @settings.Email</div>
+                </div>
+                <div class="text-end">
+                    <div class="text-info fw-bold fs-5">PAYMENT RECEIPT</div>
+                    <div class="small text-white">@Model.ReceiptNumber</div>
+                    <div class="small text-muted">@Model.PaidAt.ToString("MMM dd, yyyy HH:mm") UTC</div>
+                </div>
+            </div>
+
+            <div class="row small g-3 mb-4">
+                <div class="col-6">
+                    <div class="text-muted">Billed To</div>
+                    <div class="fw-semibold text-white">@Model.Reservation?.Customer?.FullName</div>
+                    <div class="text-muted">@Model.Reservation?.Customer?.Phone</div>
+                </div>
+                <div class="col-6 text-end">
+                    <div class="text-muted">Reservation Details</div>
+                    <div class="fw-semibold text-white">@Model.Reservation?.ReservationCode</div>
+                    <div class="text-muted">Room @Model.Reservation?.Room?.RoomNumber (@Model.Reservation?.Room?.RoomType?.Name)</div>
+                </div>
+            </div>
+
+            <div class="table-responsive mb-4">
+                <table class="table table-ch">
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Method</th>
+                            <th>Reference</th>
+                            <th class="text-end">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Hotel Stay Payment (@Model.Reservation?.CheckInDate.ToString("MMM dd") - @Model.Reservation?.CheckOutDate.ToString("MMM dd, yyyy"))</td>
+                            <td>@Model.Method</td>
+                            <td>@(Model.ReferenceNumber ?? "—")</td>
+                            <td class="text-end fw-bold fs-5">@settings.CurrencySymbol@Model.Amount.ToString("N2")</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex justify-content-between small border-top border-primary-subtle pt-3">
+                <div>
+                    <span class="text-muted">Status:</span> <strong class="text-success">@Model.Status</strong><br />
+                    <span class="text-muted">Processed by:</span> @(Model.ProcessedByUser?.FullName ?? "Staff")
+                </div>
+                <div class="text-end">
+                    <span class="text-muted">Total Folio:</span> @settings.CurrencySymbol@Model.Reservation?.TotalAmount.ToString("N2")<br />
+                    <span class="text-muted">Remaining Balance:</span> <strong>@settings.CurrencySymbol@Model.Reservation?.BalanceDue.ToString("N2")</strong>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2 no-print">
+                <button type="button" onclick="window.print()" class="btn btn-primary btn-sm"><i class="bi bi-printer me-1"></i>Print Receipt</button>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Back to Payments</a>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,60 @@
+@model IEnumerable<Reservation>
+@using caduun_hotel.Services
+@{
+    ViewData["Title"] = "Check-In Desk";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <form method="get" class="d-flex gap-2">
+        <input type="text" name="search" value="@ViewBag.Search" class="form-control form-control-sm" style="width: 240px;" placeholder="Search reservation, guest, room..." />
+        <button type="submit" class="btn btn-sm btn-outline-info">Search</button>
+    </form>
+    <a asp-action="WalkIn" class="btn btn-sm btn-primary"><i class="bi bi-lightning-charge me-1"></i>Walk-In Check-In</a>
+</div>
+
+<div class="ch-card">
+    <div class="table-responsive">
+        <table class="table table-ch table-hover">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Guest</th>
+                    <th>Room</th>
+                    <th>Expected Arrival</th>
+                    <th>Nights</th>
+                    <th>Status</th>
+                    <th>Room State</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="8" class="text-center text-muted py-4">No confirmed/pending reservations awaiting check-in.</td></tr>
+                }
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold text-info">@r.ReservationCode</td>
+                        <td>
+                            <div class="fw-semibold">@r.Customer?.FullName</div>
+                            <small class="text-muted">@r.Customer?.Phone</small>
+                        </td>
+                        <td>Room @r.Room?.RoomNumber (@r.Room?.RoomType?.Name)</td>
+                        <td>@r.CheckInDate.ToString("MMM dd, yyyy")</td>
+                        <td>@r.Nights</td>
+                        <td><span class="badge @BadgeHelper.ReservationStatusClass(r.Status)">@r.Status</span></td>
+                        <td><span class="badge @BadgeHelper.RoomStatusClass(r.Room!.Status)">@r.Room.Status</span></td>
+                        <td class="text-end">
+                            <form asp-action="Confirm" asp-route-id="@r.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-success">
+                                    <i class="bi bi-check2-circle me-1"></i>Check In Now
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

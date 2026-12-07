@@ -1,0 +1,74 @@
+@model LoginViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Sign In";
+}
+
+<div class="ch-auth-card p-4 p-sm-5">
+    <div class="text-center mb-4">
+        <div class="ch-brand-icon mx-auto mb-3" style="width: 56px; height: 56px; font-size: 1.6rem;">
+            <i class="bi bi-building-fill-check"></i>
+        </div>
+        <h3 class="fw-bold text-white mb-1">caduun_hotel</h3>
+        <p class="text-muted small mb-0">Hotel Management System &bull; Staff Portal</p>
+    </div>
+
+    <form asp-action="Login" method="post">
+        <input type="hidden" asp-for="ReturnUrl" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label"></label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                <input asp-for="Email" class="form-control" placeholder="admin@caduunhotel.com" autocomplete="username" />
+            </div>
+            <span asp-validation-for="Email" class="text-danger small"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Password" class="form-label"></label>
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                <input asp-for="Password" class="form-control" placeholder="Enter your password" autocomplete="current-password" />
+            </div>
+            <span asp-validation-for="Password" class="text-danger small"></span>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="form-check">
+                <input asp-for="RememberMe" class="form-check-input" />
+                <label asp-for="RememberMe" class="form-check-label small"></label>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+        </button>
+    </form>
+
+    <div class="mt-4 pt-3 border-top border-primary-subtle">
+        <div class="text-muted small mb-2 fw-semibold">Quick Demo Credentials:</div>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-sm btn-outline-info flex-fill" onclick="fillCreds('admin@caduunhotel.com','Admin@12345')">
+                Admin
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary flex-fill" onclick="fillCreds('reception@caduunhotel.com','Staff@12345')">
+                Receptionist
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary flex-fill" onclick="fillCreds('housekeeping@caduunhotel.com','Staff@12345')">
+                Housekeeper
+            </button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function fillCreds(email, pwd) {
+            document.getElementById('Email').value = email;
+            document.getElementById('Password').value = pwd;
+        }
+    </script>
+}

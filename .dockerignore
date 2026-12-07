@@ -1,0 +1,7 @@
+**/.vs
+**/.git
+**/bin
+**/obj
+**/out
+**/publish
+**/appsettings.Development.json

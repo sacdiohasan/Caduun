@@ -1,0 +1,25 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+}
+
+<div class="ch-card p-4">
+    <div class="d-flex align-items-center gap-3 mb-3">
+        <div class="ch-kpi-icon bg-danger bg-opacity-25 text-danger">
+            <i class="bi bi-exclamation-octagon-fill"></i>
+        </div>
+        <div>
+            <h4 class="mb-0 text-white">Unexpected Error</h4>
+            <p class="text-muted mb-0">An error occurred while processing your request.</p>
+        </div>
+    </div>
+
+    @if (Model.ShowRequestId)
+    {
+        <p class="small text-info"><strong>Request ID:</strong> <code>@Model.RequestId</code></p>
+    }
+
+    <a asp-controller="Dashboard" asp-action="Index" class="btn btn-primary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+    </a>
+</div>
